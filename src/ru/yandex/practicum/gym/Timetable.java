@@ -21,9 +21,9 @@ public class Timetable {
             scheduleOfDay = new TreeMap<>();
             timetable.put(day, scheduleOfDay);
         }
-        
+
         List<TrainingSession> sessionsOneTime = scheduleOfDay.get(time);
-        
+
         if (sessionsOneTime == null) {
             sessionsOneTime = new ArrayList<>();
             scheduleOfDay.put(time, sessionsOneTime);
@@ -35,7 +35,7 @@ public class Timetable {
         TreeMap<TimeOfDay, List<TrainingSession>> trainingSessionsForDay = timetable.get(dayOfWeek);
 
         if (trainingSessionsForDay == null) {
-            return null;
+            return new ArrayList<>();
         }
 
         List<TrainingSession> result = new ArrayList<>();
@@ -50,15 +50,38 @@ public class Timetable {
         TreeMap<TimeOfDay, List<TrainingSession>> trainingSessionsForDay = timetable.get(dayOfWeek);
 
         if (trainingSessionsForDay == null) {
-            return null;
+            return new ArrayList<>();
         }
 
         List<TrainingSession> sessionsForTime = trainingSessionsForDay.get(timeOfDay);
 
         if (sessionsForTime == null) {
-            return null;
+            return new ArrayList<>();
         }
 
         return new ArrayList<>(sessionsForTime);
+    }
+
+    public List<CounterOfTrainings> getCountByCoaches() {
+
+        Map<Coach, Integer> countsByCoache = new HashMap<>();
+
+        for (TreeMap<TimeOfDay, List<TrainingSession>> scheduleOfDay : timetable.values()) {
+            for (List<TrainingSession> sessionsOneTime : scheduleOfDay.values()) {
+                for (TrainingSession session : sessionsOneTime) {
+                    Coach coach = session.getCoach();
+                    countsByCoache.put(coach, countsByCoache.getOrDefault(coach, 0) + 1);
+                }
+            }
+        }
+
+        List<CounterOfTrainings> result = new ArrayList<>();
+        for (Map.Entry<Coach, Integer> entry : countsByCoache.entrySet()) {
+            result.add(new CounterOfTrainings(entry.getKey(), entry.getValue()));
+        }
+
+        Collections.sort(result);
+
+        return result;
     }
 }
