@@ -23,6 +23,6 @@ public class CounterOfTrainings implements Comparable<CounterOfTrainings> {
 
     @Override
     public int compareTo(CounterOfTrainings o) {
-        return Integer.compare(o.count, this.count);
+        return Integer.compare(count, o.count);
     }
 }

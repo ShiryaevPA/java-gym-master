@@ -15,20 +15,11 @@ public class Timetable {
         DayOfWeek day = trainingSession.getDayOfWeek();
         TimeOfDay time = trainingSession.getTimeOfDay();
 
-        TreeMap<TimeOfDay, List<TrainingSession>> scheduleOfDay = timetable.get(day);
-
-        if (scheduleOfDay == null) {
-            scheduleOfDay = new TreeMap<>();
-            timetable.put(day, scheduleOfDay);
-        }
-
-        List<TrainingSession> sessionsOneTime = scheduleOfDay.get(time);
-
-        if (sessionsOneTime == null) {
-            sessionsOneTime = new ArrayList<>();
-            scheduleOfDay.put(time, sessionsOneTime);
-        }
-        sessionsOneTime.add(trainingSession);
+        timetable.computeIfAbsent(day, k -> new TreeMap<>())
+                .computeIfAbsent(time, k -> new ArrayList<>())
+                .add(trainingSession);
+        // не знаю правильно, нет. Лямбды не проходили. Немного походит на фильтрацию и последующую сборку
+        // тесты не падают
     }
 
     public List<TrainingSession> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
@@ -80,8 +71,9 @@ public class Timetable {
             result.add(new CounterOfTrainings(entry.getKey(), entry.getValue()));
         }
 
-        Collections.sort(result);
-
+        Collections.sort(result.reversed());
+        //может не так понял, но поменял сравнение compareTo, продебажил, особенно понравилось // we must assume it's modifiable
+        //нет reverseOrder() максимум class ReverseOrderListView<E> implements List<E>
         return result;
     }
 }
